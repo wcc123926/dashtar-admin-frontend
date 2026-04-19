@@ -143,7 +143,7 @@ const Orders = () => {
             <div>
               <Select
                 onChange={(e) => setStatus(e.target.value)}
-                className="hidden border h-12 text-sm focus:outline-none w-full bg-gray-100 border-transparent focus:bg-white"
+                className="border h-12 text-sm focus:outline-none w-full bg-gray-100 border-transparent focus:bg-white"
               >
                 <option value="Status" defaultValue hidden>
                   Status
