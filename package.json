@@ -16,7 +16,6 @@
     "currency-symbol-map": "^5.0.1",
     "dayjs": "^1.10.7",
     "firebase": "^9.9.3",
-    "fontkit": "^1.8.1",
     "html2canvas": "^1.4.0",
     "js-cookie": "^3.0.1",
     "jspdf": "^2.5.0",
@@ -44,8 +43,7 @@
     "web-vitals": "^1.1.2"
   },
   "resolutions": {
-    "react-scripts/**/react-error-overlay": "6.0.9",
-    "fontkit": "1.8.1"
+    "react-scripts/**/react-error-overlay": "6.0.9"
   },
   "scripts": {
     "tailwind:dev": "tailwindcss build src/assets/css/tailwind.css -o src/assets/css/tailwind.output.css",
@@ -63,7 +61,6 @@
     "autoprefixer": "^9.8.8",
     "cross-env": "7.0.2",
     "cssnano": "4.1.10",
-    "npm-force-resolutions": "0.0.10",
     "postcss-cli": "7.1.1",
     "react-error-overlay": "^6.0.9",
     "release-it": "13.6.4",

@@ -20,7 +20,7 @@ const OrderTable = ({ orders, selectedOrders, onSelectOrder }) => {
                 type="checkbox"
                 checked={selectedOrders.includes(order._id)}
                 onChange={() => onSelectOrder(order._id)}
-                className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500"
+                className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500 cursor-pointer"
               />
             </TableCell>
             <TableCell>

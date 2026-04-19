@@ -1,5 +1,4 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { CSVDownloader } from 'react-papaparse';
 import {
   Table,
   TableHeader,
@@ -16,10 +15,8 @@ import {
   ModalBody,
   ModalFooter,
 } from '@windmill/react-ui';
-import { IoCloudDownloadOutline } from 'react-icons/io5';
 import { FiCheck, FiX, FiEdit } from 'react-icons/fi';
 
-import orderData from '../utils/orders';
 import useAsync from '../hooks/useAsync';
 import useFilter from '../hooks/useFilter';
 import NotFound from '../components/table/NotFound';
@@ -27,13 +24,7 @@ import OrderServices from '../services/OrderServices';
 import Loading from '../components/preloader/Loading';
 import OrderTable from '../components/order/OrderTable';
 import PageTitle from '../components/Typography/PageTitle';
-import axios from 'axios';
-import AdminServices from '../services/AdminServices';
-import { AdminContext } from '../context/AdminContext';
-import OrderDrawer from '../components/drawer/OrderDrawer';
 import { SidebarContext } from '../context/SidebarContext';
-import MainDrawer from '../components/drawer/MainDrawer';
-import { FiPlus } from 'react-icons/fi';
 import { notifySuccess, notifyError } from '../utils/toast';
 
 const Orders = () => {
@@ -135,9 +126,6 @@ const Orders = () => {
   return (
     <>
       <PageTitle>Orders</PageTitle>
-      {/* <MainDrawer>
-        <OrderDrawer />
-      </MainDrawer> */}
       <Card className="min-w-0 shadow-xs overflow-hidden bg-white dark:bg-gray-800 mb-5">
         <CardBody>
           <form
@@ -180,19 +168,8 @@ const Orders = () => {
                 <option value="30">Last 30 days orders</option>
               </Select>
             </div>
-            <div className='flex'>
-              {/* <CSVDownloader data={orderData} filename={'orders'}>
-                <button className="flex items-center justify-center text-sm leading-5 h-12 w-full text-center transition-colors duration-150 font-medium focus:outline-none px-6 py-2 rounded-md text-white bg-green-500 border border-transparent active:bg-green-600 hover:bg-green-600 focus:ring focus:ring-purple-300">
-                  Downloaed all Orders
-                  <span classNam="ml-2 text-base">
-                    <IoCloudDownloadOutline />
-                  </span>
-                </button>
-              </CSVDownloader> */}
+            <div className="flex">
               <Button onClick={toggleDrawer} className="hidden w-full md:w-56 lg:w-56 xl:w-56 rounded-md h-12">
-                <span className="mr-3">
-                  <FiPlus />
-                </span>
                 Add Order
               </Button>
             </div>
@@ -264,7 +241,7 @@ const Orders = () => {
                       }
                     }}
                     onChange={handleSelectAll}
-                    className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500"
+                    className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500 cursor-pointer"
                   />
                 </TableCell>
                 <TableCell>SR NO</TableCell>

@@ -11,7 +11,7 @@ import {
   TableContainer,
   WindmillContext,
 } from '@windmill/react-ui';
-// import { PDFDownloadLink } from '@react-pdf/renderer';
+import { PDFDownloadLink } from '@react-pdf/renderer';
 
 import useAsync from '../hooks/useAsync';
 import Status from '../components/table/Status';
@@ -21,7 +21,7 @@ import Loading from '../components/preloader/Loading';
 import logoDark from '../assets/img/logo/fruitflix-logo.png';
 import logoLight from '../assets/img/logo/fruitflix-logo.png';
 import PageTitle from '../components/Typography/PageTitle';
-// import InvoiceForDownload from '../components/invoice/InvoiceForDownload';
+import InvoiceForDownload from '../components/invoice/InvoiceForDownload';
 
 const OrderInvoice = () => {
   const { mode } = useContext(WindmillContext);
@@ -160,7 +160,7 @@ const OrderInvoice = () => {
       </div>
       {!loading && (
         <div className="mb-4 mt-3 flex justify-between">
-          {/* <PDFDownloadLink
+          <PDFDownloadLink
             document={<InvoiceForDownload data={data} />}
             fileName="Invoice"
           >
@@ -176,7 +176,7 @@ const OrderInvoice = () => {
                 </button>
               )
             }
-          </PDFDownloadLink> */}
+          </PDFDownloadLink>
 
           <ReactToPrint
             trigger={() => (
