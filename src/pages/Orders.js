@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { CSVDownloader } from 'react-papaparse';
 import {
   Table,
@@ -12,8 +12,12 @@ import {
   CardBody,
   Pagination,
   Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
 } from '@windmill/react-ui';
 import { IoCloudDownloadOutline } from 'react-icons/io5';
+import { FiCheck, FiX, FiEdit } from 'react-icons/fi';
 
 import orderData from '../utils/orders';
 import useAsync from '../hooks/useAsync';
@@ -30,10 +34,11 @@ import OrderDrawer from '../components/drawer/OrderDrawer';
 import { SidebarContext } from '../context/SidebarContext';
 import MainDrawer from '../components/drawer/MainDrawer';
 import { FiPlus } from 'react-icons/fi';
+import { notifySuccess, notifyError } from '../utils/toast';
 
 const Orders = () => {
   const { data, loading } = useAsync(OrderServices.getAllOrders);
-  const { toggleDrawer } = useContext(SidebarContext);
+  const { toggleDrawer, setIsUpdate } = useContext(SidebarContext);
   const {
     orderRef,
     setStatus,
@@ -45,6 +50,86 @@ const Orders = () => {
     serviceData,
     handleSubmitOrder,
   } = useFilter(data);
+
+  const [selectedOrders, setSelectedOrders] = useState([]);
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
+  const [targetStatus, setTargetStatus] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handleSelectOrder = (orderId) => {
+    setSelectedOrders((prev) => {
+      if (prev.includes(orderId)) {
+        return prev.filter((id) => id !== orderId);
+      } else {
+        return [...prev, orderId];
+      }
+    });
+  };
+
+  const handleSelectAll = () => {
+    const currentPageOrderIds = dataTable.map((order) => order._id);
+    const allCurrentPageSelected = currentPageOrderIds.every((id) =>
+      selectedOrders.includes(id)
+    );
+
+    if (allCurrentPageSelected) {
+      setSelectedOrders((prev) =>
+        prev.filter((id) => !currentPageOrderIds.includes(id))
+      );
+    } else {
+      const newSelected = [...selectedOrders];
+      currentPageOrderIds.forEach((id) => {
+        if (!newSelected.includes(id)) {
+          newSelected.push(id);
+        }
+      });
+      setSelectedOrders(newSelected);
+    }
+  };
+
+  const handleClearSelection = () => {
+    setSelectedOrders([]);
+  };
+
+  const handleBatchStatusChange = (status) => {
+    setTargetStatus(status);
+    setIsBatchModalOpen(true);
+  };
+
+  const confirmBatchStatusChange = async () => {
+    if (!targetStatus) return;
+
+    setIsProcessing(true);
+    try {
+      const updatePromises = selectedOrders.map((orderId) =>
+        OrderServices.updateOrder(orderId, { status: targetStatus })
+      );
+
+      await Promise.all(updatePromises);
+      notifySuccess(`Successfully updated ${selectedOrders.length} orders to ${targetStatus}`);
+      setIsUpdate(true);
+      setSelectedOrders([]);
+      setIsBatchModalOpen(false);
+      setTargetStatus('');
+    } catch (err) {
+      notifyError(err.message || 'Failed to update orders');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const currentPageOrderIds = dataTable.map((order) => order._id);
+  const isAllCurrentPageSelected =
+    currentPageOrderIds.length > 0 &&
+    currentPageOrderIds.every((id) => selectedOrders.includes(id));
+  const isSomeCurrentPageSelected =
+    currentPageOrderIds.some((id) => selectedOrders.includes(id)) &&
+    !isAllCurrentPageSelected;
+
+  useEffect(() => {
+    setSelectedOrders([]);
+  }, [setStatus, setTime]);
+
   return (
     <>
       <PageTitle>Orders</PageTitle>
@@ -113,6 +198,53 @@ const Orders = () => {
         </CardBody>
       </Card>
 
+      {selectedOrders.length > 0 && (
+        <Card className="min-w-0 shadow-xs overflow-hidden bg-green-50 dark:bg-green-900 mb-5 border-2 border-green-200 dark:border-green-700">
+          <CardBody>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-green-700 dark:text-green-300 font-semibold">
+                  <FiCheck className="inline mr-2" />
+                  {selectedOrders.length} order(s) selected
+                </span>
+                <Button
+                  layout="outline"
+                  size="small"
+                  onClick={handleClearSelection}
+                  className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-600 dark:text-red-400"
+                >
+                  <FiX className="mr-1" />
+                  Clear
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm text-gray-600 dark:text-gray-400">
+                  Batch Action:
+                </span>
+                <Select
+                  className="w-40 h-10"
+                  value=""
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      handleBatchStatusChange(e.target.value);
+                      e.target.value = '';
+                    }
+                  }}
+                >
+                  <option value="" disabled hidden>
+                    Change Status
+                  </option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Cancel">Cancel</option>
+                </Select>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      )}
+
       {loading ? (
         <Loading loading={loading} />
       ) : serviceData.length !== 0 ? (
@@ -120,6 +252,19 @@ const Orders = () => {
           <Table>
             <TableHeader>
               <tr>
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    checked={isAllCurrentPageSelected}
+                    ref={(el) => {
+                      if (el) {
+                        el.indeterminate = isSomeCurrentPageSelected;
+                      }
+                    }}
+                    onChange={handleSelectAll}
+                    className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500"
+                  />
+                </TableCell>
                 <TableCell>SR NO</TableCell>
                 <TableCell>Time</TableCell>
                 <TableCell>Shipping Address</TableCell>
@@ -131,7 +276,11 @@ const Orders = () => {
                 <TableCell className="text-right">Invoice</TableCell>
               </tr>
             </TableHeader>
-            <OrderTable orders={dataTable} />
+            <OrderTable
+              orders={dataTable}
+              selectedOrders={selectedOrders}
+              onSelectOrder={handleSelectOrder}
+            />
           </Table>
           <TableFooter>
             <Pagination
@@ -145,6 +294,51 @@ const Orders = () => {
       ) : (
         <NotFound title="Order" />
       )}
+
+      <Modal isOpen={isBatchModalOpen} onClose={() => setIsBatchModalOpen(false)}>
+        <ModalBody className="text-center custom-modal px-8 pt-6 pb-4">
+          <span className="flex justify-center text-3xl mb-6 text-green-500">
+            <FiEdit />
+          </span>
+          <h2 className="text-xl font-medium mb-3">
+            Confirm Batch Status Change
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">
+            You are about to change the status of{' '}
+            <span className="font-semibold text-green-600 dark:text-green-400">
+              {selectedOrders.length} order(s)
+            </span>{' '}
+            to{' '}
+            <span className="font-semibold text-green-600 dark:text-green-400">
+              {targetStatus}
+            </span>
+            .
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">
+            This action cannot be undone. Are you sure you want to proceed?
+          </p>
+        </ModalBody>
+        <ModalFooter className="justify-center">
+          <Button
+            className="w-full sm:w-auto hover:bg-white hover:border-gray-50"
+            layout="outline"
+            onClick={() => {
+              setIsBatchModalOpen(false);
+              setTargetStatus('');
+            }}
+            disabled={isProcessing}
+          >
+            No, Cancel
+          </Button>
+          <Button
+            onClick={confirmBatchStatusChange}
+            className="w-full sm:w-auto bg-green-500 hover:bg-green-600"
+            disabled={isProcessing}
+          >
+            {isProcessing ? 'Processing...' : 'Yes, Update'}
+          </Button>
+        </ModalFooter>
+      </Modal>
     </>
   );
 };

@@ -9,12 +9,20 @@ import Tooltip from '../tooltip/Tooltip';
 import SelectStatus from '../form/SelectStatus';
 import SelectDeliveryBoy from '../form/SelectDeliveryBoy';
 
-const OrderTable = ({ orders }) => {
+const OrderTable = ({ orders, selectedOrders, onSelectOrder }) => {
   return (
     <>
       <TableBody>
         {orders?.map((order, i) => (
           <TableRow key={i + 1}>
+            <TableCell>
+              <input
+                type="checkbox"
+                checked={selectedOrders.includes(order._id)}
+                onChange={() => onSelectOrder(order._id)}
+                className="w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500"
+              />
+            </TableCell>
             <TableCell>
               <span className="font-semibold uppercase text-xs">{i + 1}</span>
             </TableCell>
