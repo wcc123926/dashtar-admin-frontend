@@ -41,6 +41,8 @@ const Orders = () => {
   const { toggleDrawer, setIsUpdate } = useContext(SidebarContext);
   const {
     orderRef,
+    status,
+    time,
     setStatus,
     setTime,
     handleChangePage,
@@ -128,7 +130,7 @@ const Orders = () => {
 
   useEffect(() => {
     setSelectedOrders([]);
-  }, [setStatus, setTime]);
+  }, [status, time]);
 
   return (
     <>
